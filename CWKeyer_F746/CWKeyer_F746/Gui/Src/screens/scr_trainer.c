@@ -117,7 +117,7 @@ static void draw_big_letter(rect_t r, const trainer_state_t *st)
         ui_label(R(r.x, r.y + 30, r.w, 60), &font_large, txt, st->reveal ? COL_TEXT : COL_MUTED, ALIGN_CENTER);
         gfx_text_in(&font_mono, R(r.x, r.y + 90, r.w, 30), st->reveal ? st->target : "", COL_MUTED, ALIGN_CENTER);
         ui_label(R(r.x, r.y + r.h - 50, r.w, 40), &font_small,
-                 player_busy() ? "playing ..." : "Send E or T for the next group", COL_MUTED, ALIGN_CENTER);
+                 player_busy() ? "playing ..." : "DIT: next group  |  DAH: reveal", COL_MUTED, ALIGN_CENTER);
         return;
     }
 

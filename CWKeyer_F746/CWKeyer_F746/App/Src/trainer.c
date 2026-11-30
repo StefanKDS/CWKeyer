@@ -120,9 +120,11 @@ void trainer_on_keyed_char(char c)
 
     if (s_st.mode == TRAINER_HEAR)
     {
-        /* as in the ESP version: E or T continues with the next group */
-        if (c == 'E' || c == 'T')
+        /* dit (E) continues with the next group; dah (T) reveals it */
+        if (c == 'E')
             new_question();
+        else if (c == 'T')
+            s_st.reveal = true;
         return;
     }
 

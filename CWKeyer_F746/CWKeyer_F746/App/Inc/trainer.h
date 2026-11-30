@@ -10,7 +10,7 @@
 
 typedef enum
 {
-    TRAINER_HEAR = 0,       /**< listen to groups, continue with E or T        */
+    TRAINER_HEAR = 0,       /**< listen to groups: DIT next, DAH reveal         */
     TRAINER_GIVE_RANDOM,    /**< letter is shown, user keys it                  */
     TRAINER_GIVE_AZ,        /**< A..Z in order, user keys it                    */
     TRAINER_LISTEN_REPEAT,  /**< letter is played, user keys it back            */
