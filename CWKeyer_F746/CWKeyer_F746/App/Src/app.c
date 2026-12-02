@@ -229,6 +229,10 @@ void app_poll(void)
     {
         switch (ev.type)
         {
+        case EV_KEY_ELEMENT:
+            if (s_mode == APP_MODE_TRAINER)
+                trainer_on_keyed_element(ev.arg);
+            break;
         case EV_KEY_CHAR:
             textlog_add(&s_keyer_log, ev.arg);
             if (s_mode == APP_MODE_TRAINER)

@@ -58,7 +58,12 @@ typedef struct
     /* memories */
     char     mem[MEM_COUNT][MEM_TEXT_LEN + 1];
 
-    uint8_t  reserved[16];
+    /* ICR trainer (carved out of the former reserved bytes, struct size unchanged) */
+    uint8_t  icr_target_100ms;    /**< target response time in 100 ms units (3..30) */
+    uint8_t  icr_rounds;          /**< questions per ICR round (5..50)              */
+    uint8_t  icr_group;           /**< characters played at once in ICR (1..5)      */
+
+    uint8_t  reserved[13];
     uint32_t crc;                 /**< CRC32 over all bytes before crc */
 } settings_t;
 

@@ -29,8 +29,14 @@ with touch controls, audio via the WM8994 codec, and practice texts from SD card
 | – | Power via **USB FS (CN13), **SD card at the push of a button as a USB drive on the PC – copy texts directly |
 | – | User interface in **English**, display **rotated 180°** (switchable under *Settings → info*) |
 
-Trainer modes as in the original: *Listen* (groups of five, continue with E/T), *Give randomly*, *Give A–Z*, 
-*Listen + Give* – now with hit rate and no blocking `delay(1000)`.
+Trainer modes as in the original: *Listen* (groups of five, continue with E/T), *Give randomly*, *Give A–Z* –
+now with hit rate and no blocking `delay(1000)`.
+
+*ICR* (Instant Character Recognition) replaces *Listen + Give*: a character is played, the reaction timer starts
+when playback ends. Press DIT (or tap *Got it*) as soon as the character is recognised, it is then revealed and
+rated with DIT = recognised / DAH = not recognised (or the ✓ / ✗ buttons). A character counts as an *instant hit*
+if it was recognised within the *target response time* (300–3000 ms, default 1000 ms). Target time and the number
+of characters played at once (1–5, a group is rated as a whole) and the number of questions per round (5–50) are set on the ICR start screen and stored in the settings.
 
 ## Architecture
 

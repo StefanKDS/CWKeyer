@@ -17,6 +17,7 @@ static const screen_t *const s_table[SCR_COUNT] =
     [SCR_MEMORY]   = &scr_memory,
     [SCR_SETTINGS] = &scr_settings,
     [SCR_LETTERS]  = &scr_letters,
+    [SCR_ICR]      = &scr_icr,
 };
 
 #define STACK_DEPTH 6

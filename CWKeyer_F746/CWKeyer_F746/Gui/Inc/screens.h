@@ -22,6 +22,7 @@ typedef enum
     SCR_MEMORY,
     SCR_SETTINGS,
     SCR_LETTERS,
+    SCR_ICR,            /**< ICR trainer settings, starts SCR_DRILL */
     SCR_COUNT
 } screen_id_t;
 
@@ -40,7 +41,7 @@ screen_id_t screen_current(void);
 
 /* screen implementations (screens/scr_*.c) */
 extern const screen_t scr_home, scr_keyer, scr_monitor, scr_trainer, scr_drill,
-                      scr_sdtext, scr_memory, scr_settings, scr_letters;
+                      scr_sdtext, scr_memory, scr_settings, scr_letters, scr_icr;
 
 /* shared helpers */
 typedef enum

@@ -191,6 +191,50 @@ int main(int argc, char **argv)
     tap(400, 100);
     EXPECT(screen_current() == SCR_TRAINER, "tap tile Trainer");
     shot("04_trainer");
+
+    /* ICR: setup screen + one round */
+    g_settings.icr_rounds = 20;
+    tap(80, 200);                       /* ICR tile */
+    EXPECT(screen_current() == SCR_ICR, "tap tile ICR opens setup");
+    idle(1);
+    shot("04b_icr_setup");
+    g_settings.icr_rounds = 5;          /* short round for the screenshots */
+    tap(360, BAR_H + PAD + 3 * (50 + 4) + 8 + 22);           /* Start */
+    EXPECT(screen_current() == SCR_DRILL && trainer_state()->mode == TRAINER_ICR, "ICR start opens exercise");
+    idle(1);
+    shot("04c_icr_playing");
+    for (int r = 0; r < 5; r++)
+    {
+        for (int i = 0; i < 400 && trainer_state()->icr_phase != ICR_LISTEN; i++) idle(1);
+        EXPECT(trainer_state()->icr_phase == ICR_LISTEN, "ICR: playback ends, reaction timer runs");
+        idle(10);
+        if (r == 0) shot("04d_icr_listen");
+        tap(420, BAR_H + PAD + 29);     /* Got it */
+        EXPECT(trainer_state()->icr_phase == ICR_RATE, "ICR: Got it reveals the character");
+        if (r == 0) { idle(1); shot("04e_icr_rate"); }
+        trainer_icr_rate(r != 3);
+        idle(1);
+        if (r == 0) shot("04f_icr_result");
+        idle(60);
+    }
+    EXPECT(trainer_state()->icr_phase == ICR_DONE, "ICR: round finished");
+    idle(1);
+    shot("04g_icr_done");
+    /* second round with groups of 3 characters */
+    g_settings.icr_group = 3;
+    tap(420, BAR_H + PAD + 29);         /* Again */
+    for (int i = 0; i < 600 && trainer_state()->icr_phase != ICR_LISTEN; i++) idle(1);
+    EXPECT(strlen(trainer_state()->target) == 3, "ICR: group of 3 characters is played");
+    idle(10);
+    shot("04h_icr_group_listen");
+    tap(420, BAR_H + PAD + 29);         /* Got it */
+    idle(1);
+    shot("04i_icr_group_rate");
+    g_settings.icr_group = 1;
+    tap(20, 15);                        /* back to setup */
+    tap(20, 15);                        /* back to trainer menu */
+    EXPECT(screen_current() == SCR_TRAINER, "ICR: back to trainer menu");
+
     tap(240, 100);                      /* Geben zufällig */
     EXPECT(screen_current() == SCR_DRILL, "open drill");
     idle(2);
