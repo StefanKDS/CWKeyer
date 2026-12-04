@@ -27,6 +27,7 @@ with touch controls, audio via the WM8994 codec, and practice texts from SD card
 | EEPROM | Internal flash, Sector 7, with wear leveling |
 | – | Practice texts `*.txt` from SD card, playback with follow-along marker or hidden (note-taking) |
 | – | Power via **USB FS (CN13), **SD card at the push of a button as a USB drive on the PC – copy texts directly |
+| – | VBand via USB FS: paddle, straight key and M1–M3 are sent as a USB keyboard |
 | – | User interface in **English**, display **rotated 180°** (switchable under *Settings → info*) |
 
 Trainer modes as in the original: *Listen* (groups of five, continue with E/T), *Give randomly*, *Give A–Z* –
@@ -146,11 +147,30 @@ Power on/off via `USBD_Start()`/`USBD_Stop()` (D+ pull-up on/off = cable virtual
 USB FS requires exactly 48 MHz: CK48 comes from PLLSAI-P (192/4), because PLLQ delivers 50 MHz at 200 MHz system clock. 
 Copying operations run via USB interrupt, the interface responds somewhat sluggishly, while the keyer and audio do not.
 
+## VBand
+
+Connect USB FS (CN13) to the computer with a data-capable USB cable. In the Keyer screen,
+enable **VBand** and wait for **Connected**. On [VBand](https://hamradio.solutions/vband/),
+select **straight key** mode and keep the VBand page focused. The board sends the generated
+keying signal as the left Control key, including straight-key input and memories M1–M3.
+Speed and iambic settings are controlled by the CWKeyer; the TX output setting does not
+affect USB. VBand's local sidetone can be muted if using the board's sidetone.
+
+USB mass storage and VBand cannot run simultaneously. Eject and disconnect the SD drive
+before enabling VBand. Leaving the Keyer screen disconnects the VBand keyboard. If the
+display reports a USB error, stop sending and switch VBand off and on again.
+
 ## Display rotation
 
 The default is 180°. The GUI then draws into a third image memory, which is used with each image change
 is copied to the display buffer when rotated (~1 ms); Touch coordinates are mirrored. Can be turned off under
 *Settings → Info → Rotate display 180°*.
+
+## Display brightness
+
+Under *Settings → Display*, adjust the digital image brightness from 20–100%.
+The setting is applied immediately and saved. This dims the image using the LCD
+controller; the physical backlight and its power consumption remain unchanged.
 
 ## SD card
 

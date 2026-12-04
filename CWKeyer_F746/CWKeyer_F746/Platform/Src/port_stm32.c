@@ -5,6 +5,7 @@
 #include "port.h"
 #include "audio_codec.h"
 #include "board.h"
+#include "display.h"
 #include "flash_store.h"
 #include "stm32746g_discovery_sd.h"
 #include "usb_device.h"
@@ -71,6 +72,11 @@ void port_key_out(bool on)
 void port_audio_set_input_gain(int8_t db)
 {
     audio_codec_set_input_gain(db);
+}
+
+void port_display_set_brightness(uint8_t percent)
+{
+    display_set_brightness(percent);
 }
 
 /* ---- settings -------------------------------------------------------------- */
@@ -195,3 +201,9 @@ void port_usb_stats(uint32_t *reads, uint32_t *writes, uint32_t *errors)
     *writes = g_msc_writes;
     *errors = g_msc_errors;
 }
+
+bool port_usb_vband_enable(bool on) { return usb_device_vband_enable(on); }
+bool port_usb_vband_active(void) { return usb_device_vband_active(); }
+bool port_usb_vband_connected(void) { return usb_device_vband_connected(); }
+bool port_usb_vband_error(void) { return usb_device_vband_error(); }
+void port_usb_vband_key(bool down) { usb_device_vband_key(down); }

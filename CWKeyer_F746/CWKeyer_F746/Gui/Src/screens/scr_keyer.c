@@ -12,14 +12,18 @@
 #include "ui.h"
 #include <stdio.h>
 
+static bool s_vband_start_error;
+
 static void enter(void)
 {
+    s_vband_start_error = false;
     app_set_mode(APP_MODE_KEYER);
     app_apply_settings();
 }
 
 static void leave(void)
 {
+    port_usb_vband_enable(false);
     app_set_mode(APP_MODE_IDLE);
     app_apply_settings();
 }
@@ -34,9 +38,21 @@ static void frame(void)
     const int btn_h   = 46;
     const int text_h  = CONTENT_H - 2 * PAD - GAP - btn_h;
 
+    bool vband = port_usb_vband_active();
+    bool drive = port_usb_active();
+    if (ui_button(R(PAD, CONTENT_Y + PAD, 110, 30), ICON_USB, "VBand",
+                  (vband ? UI_ACCENT : 0) | (drive ? UI_DISABLED : 0)))
+        s_vband_start_error = !port_usb_vband_enable(!vband);
+    vband = port_usb_vband_active();
+    const char *status = drive ? "Disconnect SD USB first" :
+                         s_vband_start_error || port_usb_vband_error() ? "USB error - reconnect" :
+                         vband ? (port_usb_vband_connected() ? "Connected" : "Waiting for PC...") : "Off";
+    ui_label(R(PAD + 118, CONTENT_Y + PAD, left_w - 118, 30), &font_small,
+             status, (s_vband_start_error || port_usb_vband_error()) ? COL_ERR_TEXT : COL_MUTED, ALIGN_LEFT);
+
     /* ---- text of the paddle input ---- */
     textlog_t *log = app_keyer_log();
-    ui_textbox(R(PAD, CONTENT_Y + PAD, left_w, text_h), log->buf, log->len, COL_RX, -1, true);
+    ui_textbox(R(PAD, CONTENT_Y + PAD + 34, left_w, text_h - 34), log->buf, log->len, COL_RX, -1, true);
 
     /* ---- memory buttons ---- */
     int y = CONTENT_Y + PAD + text_h + GAP;

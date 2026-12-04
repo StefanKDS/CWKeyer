@@ -138,6 +138,12 @@ static void tab_letters(rect_t c)
         screen_goto(SCR_MEMORY);
 }
 
+static void tab_display(rect_t c)
+{
+    slider_u8(R(c.x, c.y, c.w, 54), "Image brightness", &g_settings.display_brightness, 20, 100, 5, "%");
+    gfx_text(&font_small, c.x, c.y + 64, "Digital dimming; backlight unchanged", COL_MUTED);
+}
+
 static void tab_info(rect_t c)
 {
     char buf[64];
@@ -183,6 +189,7 @@ static void frame(void)
         { ICON_KEY,    "Keyer"   },
         { ICON_WAVE,   "Decoder" },
         { ICON_ABC,    "Texts"   },
+        { ICON_ADJUST, "Display" },
         { ICON_INFO,   "Info"    },
     };
     const int side_w = 132;
@@ -200,6 +207,7 @@ static void frame(void)
     case SETTINGS_TAB_KEYER:   tab_keyer(c);   break;
     case SETTINGS_TAB_DECODER: tab_decoder(c); break;
     case SETTINGS_TAB_LETTERS: tab_letters(c); break;
+    case SETTINGS_TAB_DISPLAY: tab_display(c); break;
     case SETTINGS_TAB_INFO:    tab_info(c);    break;
     default: break;
     }

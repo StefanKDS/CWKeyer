@@ -6,9 +6,11 @@
 #include "usbd_conf.h"
 #include "usbd_core.h"
 #include "usbd_ctlreq.h"
+#include "usb_device.h"
 
 #define USBD_VID            0x0483U    /* STMicroelectronics */
 #define USBD_PID            0x572AU    /* MSC demo range */
+#define USBD_VBAND_PID      0x572BU
 #define USBD_LANGID         0x0409U
 #define USBD_MANUFACTURER   "CW Keyer"
 #define USBD_PRODUCT        "CW Keyer SD card"
@@ -54,6 +56,9 @@ __ALIGN_BEGIN static uint8_t s_str[USBD_MAX_STR_DESC_SIZ] __ALIGN_END;
 static uint8_t *dev_desc(USBD_SpeedTypeDef speed, uint16_t *length)
 {
     (void)speed;
+    uint16_t pid = usb_device_vband_active() ? USBD_VBAND_PID : USBD_PID;
+    s_dev_desc[10] = LOBYTE(pid);
+    s_dev_desc[11] = HIBYTE(pid);
     *length = sizeof(s_dev_desc);
     return s_dev_desc;
 }
@@ -72,9 +77,9 @@ static uint8_t *string(const char *s, uint16_t *length)
 }
 
 static uint8_t *manuf_desc(USBD_SpeedTypeDef speed, uint16_t *length)   { (void)speed; return string(USBD_MANUFACTURER, length); }
-static uint8_t *product_desc(USBD_SpeedTypeDef speed, uint16_t *length) { (void)speed; return string(USBD_PRODUCT, length); }
-static uint8_t *config_desc(USBD_SpeedTypeDef speed, uint16_t *length)  { (void)speed; return string(USBD_CONFIGURATION, length); }
-static uint8_t *itf_desc(USBD_SpeedTypeDef speed, uint16_t *length)     { (void)speed; return string(USBD_INTERFACE, length); }
+static uint8_t *product_desc(USBD_SpeedTypeDef speed, uint16_t *length) { (void)speed; return string(usb_device_vband_active() ? "CW Keyer VBand" : USBD_PRODUCT, length); }
+static uint8_t *config_desc(USBD_SpeedTypeDef speed, uint16_t *length)  { (void)speed; return string(usb_device_vband_active() ? "HID config" : USBD_CONFIGURATION, length); }
+static uint8_t *itf_desc(USBD_SpeedTypeDef speed, uint16_t *length)     { (void)speed; return string(usb_device_vband_active() ? "Keyboard" : USBD_INTERFACE, length); }
 
 /* serial number from the 96 bit unique ID */
 static uint8_t *serial_desc(USBD_SpeedTypeDef speed, uint16_t *length)

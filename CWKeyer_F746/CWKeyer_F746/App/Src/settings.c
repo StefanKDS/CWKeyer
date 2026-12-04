@@ -52,6 +52,7 @@ void settings_defaults(settings_t *s)
     s->icr_target_100ms = 10;          /* 1.0 s */
     s->icr_rounds       = 20;
     s->icr_group        = 1;
+    s->display_brightness = 100;
     strcpy(s->letters, "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
     strcpy(s->mem[0], "CQ CQ CQ DE DL0ABC DL0ABC K");
     strcpy(s->mem[1], "TNX FER QSO 73 ES GL");
@@ -84,6 +85,9 @@ void settings_sanitize(settings_t *s)
     s->icr_target_100ms = clamp_u8(s->icr_target_100ms, 3, 30);
     s->icr_rounds       = clamp_u8(s->icr_rounds, 5, 50);
     s->icr_group        = clamp_u8(s->icr_group, 1, 5);
+    /* Older settings have zero in this formerly reserved byte. */
+    if (s->display_brightness == 0) s->display_brightness = 100;
+    s->display_brightness = clamp_u8(s->display_brightness, 20, 100);
 
     s->letters[LETTERS_LEN] = '\0';
     for (int i = 0; i < MEM_COUNT; i++)

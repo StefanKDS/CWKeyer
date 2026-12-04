@@ -62,8 +62,9 @@ typedef struct
     uint8_t  icr_target_100ms;    /**< target response time in 100 ms units (3..30) */
     uint8_t  icr_rounds;          /**< questions per ICR round (5..50)              */
     uint8_t  icr_group;           /**< characters played at once in ICR (1..5)      */
+    uint8_t  display_brightness;  /**< digital image brightness, 20..100 %          */
 
-    uint8_t  reserved[13];
+    uint8_t  reserved[12];
     uint32_t crc;                 /**< CRC32 over all bytes before crc */
 } settings_t;
 

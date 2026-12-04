@@ -81,6 +81,7 @@ void app_apply_settings(void)
     player_set_timing(&t);
     cw_decoder_configure(s->dec_freq_hz, s->dec_squelch);
     port_audio_set_input_gain(s->line_gain_db);
+    port_display_set_brightness(s->display_brightness);
 
     /* volume 0..100 % -> logarithmic amplitude (-40 dB .. 0 dB) */
     s_amp = (s->volume == 0) ? 0.0f : powf(10.0f, (-40.0f + 0.4f * (float)s->volume) / 20.0f);
@@ -165,6 +166,7 @@ void app_tick_1ms(void)
     s_tone_on = k || p;
 
     port_key_out(g_settings.key_out_on && (k || (p && s_play_keys_tx)));
+    port_usb_vband_key(s_mode == APP_MODE_KEYER && (k || (p && s_play_keys_tx)));
 }
 
 void app_audio_block(const int16_t *in, int16_t *out, uint32_t frames)

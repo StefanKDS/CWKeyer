@@ -27,6 +27,8 @@ static int fails;
 static uint32_t ms;
 static bool dit, dah;
 static FILE *img;
+static settings_t stored_settings;
+static bool have_settings;
 uint32_t port_millis(void) { return ms; }
 uint32_t port_random(void) { return (uint32_t)rand(); }
 void port_irq_lock(void) {}
@@ -36,8 +38,20 @@ bool port_paddle_dah(void) { return dah; }
 bool port_straight_key(void) { return false; }
 void port_key_out(bool on) { (void)on; }
 void port_audio_set_input_gain(int8_t db) { (void)db; }
-bool port_settings_load(void *b, size_t l) { (void)b; (void)l; return false; }
-bool port_settings_save(const void *b, size_t l) { (void)b; (void)l; return true; }
+void port_display_set_brightness(uint8_t percent) { (void)percent; }
+bool port_settings_load(void *b, size_t l)
+{
+    if (!have_settings || l != sizeof stored_settings) return false;
+    memcpy(b, &stored_settings, l);
+    return true;
+}
+bool port_settings_save(const void *b, size_t l)
+{
+    if (l != sizeof stored_settings) return false;
+    memcpy(&stored_settings, b, l);
+    have_settings = true;
+    return true;
+}
 bool port_sd_present(void) { return img != NULL; }
 bool port_sd_init(void) { return true; }
 static bool s_usb;
@@ -45,6 +59,11 @@ void port_usb_drive(bool on) { s_usb = on; }
 bool port_usb_active(void) { return s_usb; }
 bool port_usb_host_connected(void) { return s_usb; }
 void port_usb_stats(uint32_t *r, uint32_t *w, uint32_t *e) { *r = 1234; *w = 56; *e = 0; }
+bool port_usb_vband_enable(bool on) { (void)on; return true; }
+bool port_usb_vband_active(void) { return false; }
+bool port_usb_vband_connected(void) { return false; }
+bool port_usb_vband_error(void) { return false; }
+void port_usb_vband_key(bool down) { (void)down; }
 bool port_sd_read(uint32_t lba, uint8_t *buf, uint32_t n)
 {
     fseek(img, (long)lba * 512, SEEK_SET);
@@ -78,6 +97,32 @@ static void test_timing(void)
     CHECK(t.letter_extra == 3 * 120 - 60 && t.word_extra == 480, "farnsworth");
     morse_timing_calc(&t, 10, 30);
     CHECK(t.dit == 120 && t.letter_extra == 240, "fwpm clamp");
+}
+
+static void test_display_settings(void)
+{
+    settings_defaults(&stored_settings);
+    stored_settings.display_brightness = 0;
+    stored_settings.wpm = 23;
+    stored_settings.crc = settings_crc32(&stored_settings, offsetof(settings_t, crc));
+    have_settings = true;
+    settings_load();
+    CHECK(g_settings.display_brightness == 100 && g_settings.wpm == 23,
+          "old settings retain their values and default to full brightness");
+    g_settings.display_brightness = 35;
+    settings_save_now();
+    g_settings.display_brightness = 100;
+    settings_load();
+    CHECK(g_settings.display_brightness == 35 && g_settings.wpm == 23,
+          "brightness survives saving and loading");
+    g_settings.display_brightness = 1;
+    settings_sanitize(&g_settings);
+    CHECK(g_settings.display_brightness == 20, "brightness has a safe minimum");
+    g_settings.display_brightness = 255;
+    settings_sanitize(&g_settings);
+    CHECK(g_settings.display_brightness == 100, "brightness has a maximum");
+    have_settings = false;
+    settings_defaults(&g_settings);
 }
 
 /* hold a paddle for 'hold' ms then release and run 'after' ms */
@@ -185,6 +230,7 @@ static void test_fat(const char *path)
 int main(int argc, char **argv)
 {
     settings_defaults(&g_settings);
+    test_display_settings();
     test_morse();
     test_timing();
     test_keyer();

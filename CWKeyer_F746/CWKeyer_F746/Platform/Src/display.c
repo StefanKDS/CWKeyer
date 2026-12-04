@@ -37,6 +37,12 @@ static uint32_t backbuffer(void)
     return (s_front == FB0) ? FB1 : FB0;
 }
 
+void display_set_brightness(uint8_t percent)
+{
+    /* Blend the RGB565 layer against the LTDC's black background at VSYNC. */
+    LTDC_Layer1->CACR = ((uint32_t)percent * 255u + 50u) / 100u;
+}
+
 uint16_t *display_canvas(bool rotate180)
 {
     return (uint16_t *)(rotate180 ? FB_CANVAS : backbuffer());

@@ -127,7 +127,7 @@ USBD_StatusTypeDef USBD_LL_Init(USBD_HandleTypeDef *pdev)
     hpcd_fs.Init.dma_enable          = 0;
     hpcd_fs.Init.low_power_enable    = 0;
     hpcd_fs.Init.phy_itface          = PCD_PHY_EMBEDDED;
-    hpcd_fs.Init.Sof_enable          = 0;
+    hpcd_fs.Init.Sof_enable          = 1;
     hpcd_fs.Init.speed               = PCD_SPEED_FULL;
     hpcd_fs.Init.vbus_sensing_enable = 0;
     if (HAL_PCD_Init(&hpcd_fs) != HAL_OK)

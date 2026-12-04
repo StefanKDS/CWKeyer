@@ -20,6 +20,10 @@
 static uint32_t s_ms;
 static FILE    *s_img;
 static bool     s_dit;
+static bool     s_straight;
+static uint8_t  s_display_brightness;
+static settings_t s_saved_settings;
+static bool s_have_settings;
 
 uint32_t port_millis(void) { return s_ms; }
 uint32_t port_random(void) { return (uint32_t)rand(); }
@@ -27,11 +31,23 @@ void port_irq_lock(void) {}
 void port_irq_unlock(void) {}
 bool port_paddle_dit(void) { return s_dit; }
 bool port_paddle_dah(void) { return false; }
-bool port_straight_key(void) { return false; }
+bool port_straight_key(void) { return s_straight; }
 void port_key_out(bool on) { (void)on; }
 void port_audio_set_input_gain(int8_t db) { (void)db; }
-bool port_settings_load(void *b, size_t l) { (void)b; (void)l; return false; }
-bool port_settings_save(const void *b, size_t l) { (void)b; (void)l; return true; }
+void port_display_set_brightness(uint8_t percent) { s_display_brightness = percent; }
+bool port_settings_load(void *b, size_t l)
+{
+    if (!s_have_settings || l != sizeof s_saved_settings) return false;
+    memcpy(b, &s_saved_settings, l);
+    return true;
+}
+bool port_settings_save(const void *b, size_t l)
+{
+    if (l != sizeof s_saved_settings) return false;
+    memcpy(&s_saved_settings, b, l);
+    s_have_settings = true;
+    return true;
+}
 bool port_sd_present(void) { return s_img != NULL; }
 bool port_sd_init(void) { return true; }
 static bool s_usb;
@@ -39,6 +55,13 @@ void port_usb_drive(bool on) { s_usb = on; }
 bool port_usb_active(void) { return s_usb; }
 bool port_usb_host_connected(void) { return s_usb; }
 void port_usb_stats(uint32_t *r, uint32_t *w, uint32_t *e) { *r = 1234; *w = 56; *e = 0; }
+static bool s_vband;
+static bool s_vband_key;
+bool port_usb_vband_enable(bool on) { if (on && s_usb) return false; s_vband = on; if (!on) s_vband_key = false; return true; }
+bool port_usb_vband_active(void) { return s_vband; }
+bool port_usb_vband_connected(void) { return s_vband; }
+bool port_usb_vband_error(void) { return false; }
+void port_usb_vband_key(bool down) { s_vband_key = s_vband && down; }
 bool port_sd_read(uint32_t lba, uint8_t *buf, uint32_t n)
 {
     fseek(s_img, (long)lba * 512, SEEK_SET);
@@ -148,6 +171,7 @@ int main(int argc, char **argv)
     srand(3);
 
     app_init();
+    EXPECT(s_display_brightness == 100, "default brightness applied on startup");
     test_textbox_scroll();
     g_settings.wpm = 18; g_settings.fwpm = 12; app_apply_settings();
     text_source_scan();
@@ -167,8 +191,56 @@ int main(int argc, char **argv)
     int w0 = g_settings.wpm;
     tap(420, 80);
     EXPECT(g_settings.wpm == w0 + 1, "plus button increments WPM");
+    idle(30);
+    s_usb = true;
+    tap(60, 53);
+    EXPECT(!port_usb_vband_active(), "VBand blocked while SD drive is active");
+    s_usb = false;
+    tap(60, 53);
+    EXPECT(port_usb_vband_active(), "VBand enabled");
+    uint8_t key_out = g_settings.key_out_on;
+    g_settings.wpm = 20;
+    g_settings.key_out_on = 0;
+    app_apply_settings();
+    strcpy(g_settings.mem[0], "ET");
+    app_play_memory(0);
+    int lengths[2] = {0, 0}, pulse = -1;
+    bool previous = false;
+    for (int i = 0; i < 800; i++)
+    {
+        app_tick_1ms();
+        if (s_vband_key && !previous) pulse++;
+        if (s_vband_key && pulse < 2) lengths[pulse]++;
+        previous = s_vband_key;
+    }
+    EXPECT(pulse == 1 && lengths[0] == 60 && lengths[1] == 180 && !s_vband_key,
+           "VBand sends memory ET with keyer timing even with TX disabled");
+    app_play_memory(0);
+    app_tick_1ms();
+    EXPECT(s_vband_key, "memory playback keys VBand");
+    app_stop_playback();
+    app_tick_1ms();
+    EXPECT(!s_vband_key, "stopping memory playback releases VBand");
+    s_dit = true;
+    for (int i = 0; i < 20; i++) app_tick_1ms();
+    EXPECT(s_vband_key, "VBand sends paddle keying");
+    s_dit = false;
+    idle(30);
+    EXPECT(!s_vband_key, "VBand releases after paddle");
+    s_straight = true;
+    for (int i = 0; i < 20; i++) app_tick_1ms();
+    EXPECT(s_vband_key, "VBand sends straight key input");
+    s_straight = false;
+    for (int i = 0; i < 20; i++) app_tick_1ms();
+    EXPECT(!s_vband_key, "VBand releases straight key input");
+    app_play_text("E", 1, false);
+    for (int i = 0; i < 20; i++) app_tick_1ms();
+    EXPECT(!s_vband_key, "non-keying playback is not sent to VBand");
+    app_stop_playback();
+    g_settings.key_out_on = key_out;
     tap(20, 15);
     EXPECT(screen_current() == SCR_HOME, "back arrow returns home");
+    EXPECT(!port_usb_vband_active() && !s_vband_key, "leaving keyer disconnects VBand");
 
     tap(240, 100);
     EXPECT(screen_current() == SCR_MONITOR, "tap tile Monitor");
@@ -305,6 +377,18 @@ int main(int argc, char **argv)
     frame(160, 75, true); frame(250, 75, true); frame(250, 75, false);
     printf("wpm after drag: %u\n", g_settings.wpm);
     EXPECT(g_settings.wpm > 5 && g_settings.wpm < 30, "slider drag changes WPM");
+
+    tap(60, 30 + SETTINGS_TAB_DISPLAY * (242 / SETTINGS_TAB_COUNT) + 17);
+    frame(160, 75, true); frame(250, 75, true); frame(250, 75, false);
+    uint8_t brightness = g_settings.display_brightness;
+    EXPECT(brightness >= 20 && brightness < 100 && s_display_brightness == brightness,
+           "brightness slider applies its value");
+    tap(20, 15);
+    g_settings.display_brightness = 100;
+    settings_load();
+    app_apply_settings();
+    EXPECT(g_settings.display_brightness == brightness && s_display_brightness == brightness,
+           "brightness is saved and restored");
 
     printf(s_fails ? "%d FAILURES\n" : "SIM OK\n", s_fails);
     return s_fails != 0;
