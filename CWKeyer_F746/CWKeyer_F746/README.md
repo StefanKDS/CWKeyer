@@ -44,15 +44,15 @@ of characters played at once (1–5, a group is rated as a whole) and the number
 ```
             ┌──────────────────────────── Gui/ ─────────────────────────────┐
             │ screens/scr_*.c   ui.c (Widgets)   gfx.c (Renderer)           │
-            │ fonts.c / icons.c (generiert)                                 │
+            │ fonts.c / icons.c (generated)                                 │
             └───────────────┬───────────────────────────────────────────────┘
-                            │ liest Zustand, ruft App-Funktionen
+                            │ reads state, calls app functions
             ┌───────────────▼──────────── App/ (hardwareunabhängig) ────────┐
-            │ app.c  ── verbindet alles, Event-Queues, Mithörton-Synthese   │
+            │ app.c  ── connects everything, event queues, sidetone synthesis   │
             │ keyer.c   player.c   cw_decoder.c   trainer.c                 │
             │ morse.c   morse_timing.c   settings.c   text_source.c         │
             └───────────────┬───────────────────────────────────────────────┘
-                            │ port.h (Hardware-Abstraktion)
+                            │ port.h (Hardware-Abstraction)
      ┌──────────────────────▼──────── Platform/ ──────────────┐  ┌── Lib/ ──────┐
      │ port_stm32.c  audio_codec.c (SAI2+WM8994)  display.c   │  │ fat_ro.c     │
      │ touch.c  flash_store.c  board.c (GPIO, 1-ms-Tick)      │  │ FAT16/32 RO  │
@@ -202,15 +202,4 @@ sh Tools/sim/run_sim.sh <ausgabeordner> [sd.img]   # rendert alle Screens als PP
 Generators (Python + Pillow): `Tools/gen/gen_fonts.py` (DejaVu fonts, 4 bpp), 
 `Tools/gen/gen_icons.py` (36 outline icons in 3 sizes), `Tools/gen/gen_cproject.py` (CubeIDE project files).
 
-## Check the hardware for the first time
 
-The hardware-independent part was tested on the PC; the STM32 part could not be used here for ARM
-(no ST drivers/toolchain in the authoring environment). Critically accomplished:
-
-* **USB Device Library:** expected v2.11.x (in STM32CubeF7 ≥ 1.17). In older versions,
-  `USBD_LL_Transmit/PrepareReceive` a `uint16_t`-length parameter – then `Platform/Src/usbd_conf.c` adjust in .
-* **BSP version:** BSP expected from STM32CubeF7 ≥ 1.16 (`BSP_SD_ReadBlocks(pData, BlockAdd, NumOfBlocks, Timeout)`, 
-  `BSP_LCD_LayerRgb565Init`). Older BSPs have different signatures.
-* **Line-In level:** *Settings → decoder → input gain* (WM8994 IN1-PGA, −16...+30 dB); 
-  the level display on the monitor shows the signal and threshold.
-* **Headphone volume:** codec fixed at −6 dB, volume is digitally controlled (`audio_codec.c`).
